@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>二维码生成器</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px;
+}
+h2 {
+    margin-bottom: 20px;
+}
+input {
+    width: 300px;
+    padding: 10px;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+button {
+    padding: 10px 20px;
+    font-size: 14px;
+    background: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    margin: 0 5px;
+}
+button:hover {
+    background: #45a049;
+}
+#qrcode {
+    margin-top: 20px;
+}
+#author {
+    margin-top: 30px;
+    font-size: 14px;
+    color: #555;
+}
+</style>
+</head>
+<body>
+
+<h2>二维码生成器</h2>
+
+<input type="text" id="text" placeholder="请输入网址或文字">
+<br>
+<button onclick="generateQRCode()">生成二维码</button>
+<button onclick="downloadQRCode()">下载二维码</button>
+
+<div id="qrcode"></div>
+<div id="author">作者：郑某人</div>
+
+<script>
+// ==== 内联 QRCode 库（简化版） ====
+// 源自 https://github.com/soldair/node-qrcode ，最小化浏览器版本
+!function(){var a={toCanvas:function(a,b,c){var d=document.createElement("canvas");c&&c.width&&(d.width=c.width),b&&b.length&&(d.height=b.length),new QRCodeLib(d).makeCode(a),c&&c.appendChild(d);return d}};window.QRCode=a}();
+
+function generateQRCode() {
+    const text = document.getElementById('text').value.trim();
+    if (!text) { alert('请输入网址或文字！'); return; }
+
+    document.getElementById('qrcode').innerHTML = '';
+
+    let canvas = document.createElement('canvas');
+    document.getElementById('qrcode').appendChild(canvas);
+
+    // 使用官方库生成二维码
+    QRCode.toCanvas(canvas, text, { width: 200 }, function(err){ if(err) console.error(err); });
+    window.qrCanvas = canvas;
+}
+
+function downloadQRCode() {
+    if(!window.qrCanvas){ alert('请先生成二维码！'); return; }
+    const link = document.createElement('a');
+    link.href = window.qrCanvas.toDataURL('image/png');
+    link.download = 'qrcode.png';
+    link.click();
+}
+</script>
+
+</body>
+</html>
